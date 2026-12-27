@@ -1,12 +1,15 @@
 # Quarry
 
+![Quarry: a Qt and C++ IDE for Android tablets](docs/banner.jpg)
+
 **Qt development on Android, for keyboard and mouse.**
 
 Quarry is Qt Creator 20 and Qt 6.12, running natively on Android. It's made for Android
-devices you use like a laptop: tablets with a keyboard cover, Samsung DeX, and
-Googlebooks. You write, build, run and debug Qt apps on the device itself, with no PC and
-no Termux. The APK installs on any arm64 phone or tablet with Android 12 or later, but the
-IDE is designed for a real keyboard, a mouse or touchpad, and a big screen.
+devices you use like a laptop, such as a tablet with a keyboard cover or in Samsung DeX. You
+write, build, run and debug Qt apps on the device itself, with no PC and no Termux. The APK is
+for arm64 phones and tablets with Android 12 or later, but the IDE is designed for a real
+keyboard, a mouse or touchpad, and a big screen. Most of the testing is on Android 17.
+Googlebooks and Chromebooks haven't been tried.
 
 ![Quarry in Samsung DeX: Calqlatr built in the IDE and running beside it](docs/qtide-tablet-dex-run.png)
 
@@ -15,7 +18,7 @@ IDE is designed for a real keyboard, a mouse or touchpad, and a big screen.
 ## What's inside
 
 One sideloaded APK (`io.qtide`) carries everything. On first launch it unpacks about
-3 GB into its private storage:
+2 GB into its private storage:
 
 - **Qt Creator 20.0.2**: editor, clangd code model, CMake projects, Qt's examples and
   documentation, an integrated terminal, Git, Android deploy and run.
@@ -23,7 +26,8 @@ One sideloaded APK (`io.qtide`) carries everything. On first launch it unpacks a
   androiddeployqt and so on) built to run on Android.
 - **A pinned toolchain**: clang/lld 21, CMake, Ninja, JDK 17, Python, lldb, Git, an SSH
   client and bash.
-  They are Termux packages relocated into the app, with no Termux app needed. Gradle is
+  Most are Termux packages relocated into the app, with no Termux app needed; Ninja is built
+  for Quarry, with a patch that makes it faster here. Gradle is
   downloaded by the first build, so that one needs an internet connection.
 - **The parts of the Android NDK and SDK** needed to build APKs: sysroot, platform 37,
   build-tools jars and sdkmanager.
@@ -51,7 +55,7 @@ links are opened over https.
 |---|---|
 | **Quarry**, the IDE | This repository |
 | [**Samples**](https://github.com/deveshrai/quarry-samples) | 21 complete apps to start from, in Qt Quick and Qt Widgets. The newest are in every Quarry |
-| [**Facet**](https://github.com/deveshrai/facet) | In the making: an app for editing QML with a live preview, on the Mac first |
+| [**Facet**](https://github.com/deveshrai/facet) | An app of its own for editing QML with a live preview. In the making, with [downloads](https://github.com/deveshrai/facet/releases) for Mac and Android |
 
 [docs/PARTS.md](docs/PARTS.md) says how they fit together and what could come next.
 
@@ -90,7 +94,7 @@ The full checklist is in [docs/USABILITY.md](docs/USABILITY.md).
    - **Another device on the Wi-Fi:** turn on its Wireless debugging and open *Pair device
      with QR code* to scan the code Quarry shows, or *Pair device with pairing code* and
      type that code next to the device in Quarry's list.
-   - **Anything else** (another network, a Chromebook, `adb tcpip`): by address.
+   - **Anything else** (another network, `adb tcpip`): by address.
 
    Each device is paired once. Quarry reconnects it whenever it shows up, and the
    device you connect becomes the one Run uses (*Run Here* switches).
@@ -135,7 +139,9 @@ arm64 tablet emulator that's used for testing. The design is described in
 The APK also carries about 200 parts by others, from Clang to fonts. They're listed in
 [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md), and in the app under **Help › Licenses…** with their full
 texts. [docs/LICENSING.md](docs/LICENSING.md) explains the choices, and `REUSE.toml` covers every file.
-The source of the GPL and LGPL programs is attached to each release.
+The source of the GPL and LGPL programs is attached to
+[release 0.2](https://github.com/deveshrai/quarry/releases/tag/QT6.12%2BQTCreator20.0.2-0.2); the notes of later releases link to it and
+say what they add.
 
 Quarry is an independent project, not made or endorsed by The Qt Company or Google. Qt and Qt Creator
 are trademarks of The Qt Company Ltd. Android is a trademark of Google LLC.

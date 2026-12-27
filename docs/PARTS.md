@@ -6,7 +6,7 @@ Quarry is being divided into parts that can be worked on, and used, one at a tim
 |---|---|---|---|
 | **Quarry** | this repository | The IDE for Android: Qt Creator and Qt with their patches, the toolchain, and the APK | [Released](https://github.com/deveshrai/quarry/releases) |
 | **Samples** | [quarry-samples](https://github.com/deveshrai/quarry-samples) | 21 complete apps, 35 projects, and more to come. They build in any Qt | In every Quarry |
-| **Facet** | [facet](https://github.com/deveshrai/facet) | An app of its own for editing QML with a live preview, for Android, macOS, Windows and Linux | [Works on the Mac, no release yet](https://github.com/deveshrai/facet/blob/main/docs/PLAN.md) |
+| **Facet** | [facet](https://github.com/deveshrai/facet) | An app of its own for editing QML with a live preview, for Android, macOS, Windows and Linux | [Early releases](https://github.com/deveshrai/facet/releases) for Mac and Android |
 
 ## How they fit together
 

@@ -24,7 +24,7 @@ advice: get a lawyer's view before selling Quarry or signing anything that depen
 | No license on the repository | Without one, nobody may reuse anything in it | `LICENSE`, `LICENSES/`, and `REUSE.toml`, which covers every file |
 | The app had almost no notices | Nearly every license requires them: GPL, LGPL, Apache, MIT and BSD alike | Help › Licenses…, collected by a script from the parts themselves |
 | The tools' license files were links to a folder we had left out | 37 of the 91 tool packages came without their license text | The texts are back in `usr/share/LICENSES` |
-| No source for the GPL and LGPL programs | Whoever passes on the binaries has to make the source available | Each release has the source archives attached |
+| No source for the GPL and LGPL programs | Whoever passes on the binaries has to make the source available | The archives are attached to [release 0.2](https://github.com/deveshrai/quarry/releases/tag/QT6.12%2BQTCreator20.0.2-0.2); the notes of later releases link to them and say what they add |
 | Google's SDK license came marked as accepted | The SDK folder contained this Mac's record of having accepted it. Users have to do that themselves | Not shipped. The SDK manager asks when it downloads something |
 | The app called itself Qt Creator, with its logo | The GPL covers code, not trademarks. A changed version should have its own name | It says Quarry, with its own icon, and says what it's made from |
 | Four source files also offered The Qt Company's commercial license | It was copied from Qt's file header. Nobody here can offer that | GPL-3.0 with the Qt exception only |
