@@ -51,7 +51,7 @@ links are opened over https.
 |---|---|
 | **Quarry**, the IDE | This repository |
 | [**Samples**](https://github.com/deveshrai/quarry-samples) | 21 complete apps to start from, in Qt Quick and Qt Widgets. The newest are in every Quarry |
-| [**Facet**](https://github.com/deveshrai/facet) | Planned: an app for editing QML with a live preview, on Android and on computers |
+| [**Facet**](https://github.com/deveshrai/facet) | In the making: an app for editing QML with a live preview, on the Mac first |
 
 [docs/PARTS.md](docs/PARTS.md) says how they fit together and what could come next.
 
