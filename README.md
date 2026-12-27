@@ -12,7 +12,7 @@ keyboard, a mouse or touchpad, and a big screen. Most of the testing is on Andro
 
 Laptops with **Googlebook OS**, which is built on Android 17, are meant to run Quarry too, if they have
 an arm64 processor such as the Snapdragon in Dell's and HP's. That hasn't been tried yet. There is no
-version for the ones with Intel processors.
+release for the ones with Intel processors for now, only [the source](#for-intel-processors).
 
 ![Quarry in Samsung DeX: Calqlatr built in the IDE and running beside it](docs/qtide-tablet-dex-run.png)
 
@@ -120,6 +120,19 @@ Changes to Qt and Qt Creator are kept as patches in `patches/`. `scripts/qtide-d
 packages, installs and launches on a connected device. `scripts/emulator.sh` starts the
 arm64 tablet emulator that's used for testing. The design is described in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+### For Intel processors
+
+There are no Intel releases yet, and the scripts don't build for Intel as they are. This is what has to change:
+
+- **Qt, OpenSSL and Qt Creator:** the ABI `arm64-v8a` and the folder `android_arm64_v8a` in
+  `build-qt-android.sh`, `build-openssl-android.sh` and `build-qtcreator-android.sh`, to `x86_64`.
+- **The tools:** `arch` in `toolchain-set/set.toml`, with new checksums in `set.lock`, and the compiler's name in
+  `build-toolchain-set.py`. Termux has its packages for `x86_64` too.
+- **The package:** the sysroot and the folder names in `stage-device-payload.sh` and `package-ide-apk.py`.
+
+Nobody has done it yet. If you try, [an issue](https://github.com/deveshrai/quarry/issues) is a good place for what
+you find, and pull requests are welcome.
 
 ## Known issues
 
