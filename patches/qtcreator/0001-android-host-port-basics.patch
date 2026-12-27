@@ -8549,7 +8549,7 @@ index 00000000..af1eed4e
 +        auto addrCard = card();
 +        auto av = new QVBoxLayout(addrCard);
 +        av->addWidget(note(Tr::tr(
-+            "For a device discovery can't see (another network, a Chromebook, an emulator, "
++            "For a device discovery can't see (another network, a Googlebook, an emulator, "
 +            "or <tt>adb tcpip</tt>): enter the address shown under <i>IP address &amp; "
 +            "Port</i>. To pair first, enter the pairing screen's address and code.")));
 +        auto addrRow = new QHBoxLayout;

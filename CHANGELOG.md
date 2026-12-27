@@ -4,6 +4,7 @@
 
 - The samples have [a repository of their own](https://github.com/deveshrai/quarry-samples), and
   every Quarry is made with the newest. *Help › Licenses…* says which commit.
+- *Devices…* speaks of Googlebooks instead of Chromebooks.
 
 ## 0.2.a7
 

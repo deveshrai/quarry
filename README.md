@@ -1,6 +1,6 @@
 # Quarry
 
-![Quarry: a Qt and C++ IDE for Android tablets](docs/banner.jpg)
+![Quarry: a Qt and C++ IDE for Android and Googlebook OS](docs/banner.jpg)
 
 **Qt development on Android, for keyboard and mouse.**
 
@@ -9,7 +9,10 @@ devices you use like a laptop, such as a tablet with a keyboard cover or in Sams
 write, build, run and debug Qt apps on the device itself, with no PC and no Termux. The APK is
 for arm64 phones and tablets with Android 12 or later, but the IDE is designed for a real
 keyboard, a mouse or touchpad, and a big screen. Most of the testing is on Android 17.
-Googlebooks and Chromebooks haven't been tried.
+
+Laptops with **Googlebook OS**, which is built on Android 17, are meant to run Quarry too, if they have
+an arm64 processor such as the Snapdragon in Dell's and HP's. That hasn't been tried yet. There is no
+version for the ones with Intel processors.
 
 ![Quarry in Samsung DeX: Calqlatr built in the IDE and running beside it](docs/qtide-tablet-dex-run.png)
 
@@ -94,7 +97,7 @@ The full checklist is in [docs/USABILITY.md](docs/USABILITY.md).
    - **Another device on the Wi-Fi:** turn on its Wireless debugging and open *Pair device
      with QR code* to scan the code Quarry shows, or *Pair device with pairing code* and
      type that code next to the device in Quarry's list.
-   - **Anything else** (another network, `adb tcpip`): by address.
+   - **Anything else** (another network, a Googlebook, `adb tcpip`): by address.
 
    Each device is paired once. Quarry reconnects it whenever it shows up, and the
    device you connect becomes the one Run uses (*Run Here* switches).
