@@ -2,7 +2,7 @@
 # docs/LICENSING.md explains the choices.
 version = 1
 SPDX-PackageName = "Quarry"
-SPDX-PackageDownloadLocation = "https://github.com/deveshrai/qt-android-fullport"
+SPDX-PackageDownloadLocation = "https://github.com/deveshrai/quarry"
 
 # Quarry's own: scripts, Java, manifest, documentation, branding.
 [[annotations]]

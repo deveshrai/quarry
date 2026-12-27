@@ -27,7 +27,7 @@ SBOM = f"{ROOT}/dist/qt/{QT_VER}/android_arm64_v8a/sbom"
 SDK = os.environ.get("ANDROID_SDK_ROOT", f"{HOME}/Library/Android/sdk")
 NDK = f"{SDK}/ndk/27.3.13750724"
 TERMUX = f"{ROOT}/build/termux-packages"
-REPO = "https://github.com/deveshrai/qt-android-fullport"
+REPO = "https://github.com/deveshrai/quarry"
 SAMPLES = "https://github.com/deveshrai/quarry-samples"
 
 GPL3X = "GPL-3.0-only WITH Qt-GPL-exception-1.0"

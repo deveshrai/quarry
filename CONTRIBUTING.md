@@ -1,7 +1,7 @@
 # Contributing to Quarry
 
 Bug reports, ideas and changes are welcome at
-https://github.com/deveshrai/qt-android-fullport/issues. For a bug, say which device it is and paste
+https://github.com/deveshrai/quarry/issues. For a bug, say which device it is and paste
 what **Help › About Quarry › Copy to Clipboard** gives.
 
 ## Changes

@@ -10590,7 +10590,7 @@ index 00000000..d78709fc
 +
 +namespace Core::Internal {
 +
-+const char kRepository[] = "https://github.com/deveshrai/qt-android-fullport";
++const char kRepository[] = "https://github.com/deveshrai/quarry";
 +const char kLicensesLink[] = "quarry:licenses";
 +const char kLicenseLink[] = "quarry:license";
 +
@@ -14186,7 +14186,7 @@ index 6f8c3708..306847f1 100644
                                                     .arg(Core::Constants::QT_JIRA_URL); //QtC
 +#ifdef Q_OS_ANDROID
 +        Q_UNUSED(bugreportUrl)
-+        QDesktopServices::openUrl(QUrl("https://github.com/deveshrai/qt-android-fullport/issues/new"));
++        QDesktopServices::openUrl(QUrl("https://github.com/deveshrai/quarry/issues/new"));
 +#else
          QDesktopServices::openUrl(bugreportUrl);
 +#endif

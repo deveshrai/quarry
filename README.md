@@ -78,7 +78,7 @@ The full checklist is in [docs/USABILITY.md](docs/USABILITY.md).
 ## Install
 
 1. Download the newest `QT6.12+QTCreator…apk` from
-   [Releases](https://github.com/deveshrai/qt-android-fullport/releases).
+   [Releases](https://github.com/deveshrai/quarry/releases).
 2. Install it: `adb install -r <file>.apk`, or open it on the device and allow installs
    from that source. A newer build installs over an older one and keeps your projects.
 3. Open **Quarry**. The first launch unpacks the toolchain, which takes a few minutes.
