@@ -1,6 +1,7 @@
 # Quarry: Qt Creator on Android, architecture
 
 Quarry was first called QtIDE; the package name `io.qtide` and some file names still say so.
+This is about the IDE. [PARTS.md](PARTS.md) has the other parts.
 
 Goal: Qt Creator runs natively on arm64 Android 12+ tablets and builds, deploys and runs
 Qt 6 Android apps on the device. Done means every Qt example for the shipped modules that

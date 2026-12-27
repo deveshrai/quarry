@@ -5,3 +5,4 @@ dist/
 .DS_Store
 samples/results-*.tsv
 __pycache__/
+samples/quarry/

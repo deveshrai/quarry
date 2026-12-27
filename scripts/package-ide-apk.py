@@ -6,6 +6,8 @@
 Writes dist/Quarry-<VERSION>.apk. --dev makes a debuggable one, so that `adb shell run-as
 io.qtide` works (scripts/qtide-shell.sh, scripts/uitest.py).
 
+The samples come from their own repository, the newest each time (scripts/fetch-samples.sh).
+
 Inputs (built earlier):
   dist/qt/6.12.0/android_arm64_v8a   scripts/build-qt-android.sh
   dist/qtcreator, build/qtc-android  scripts/build-qtcreator-android.sh
@@ -412,16 +414,27 @@ def stage_licenses(dst):
     shutil.copytree(f"{ROOT}/build/licenses", f"{dst}/opt/licenses")
 
 
+def fetch_samples(release):
+    # The newest from github.com/deveshrai/quarry-samples. What people get has to be public there.
+    subprocess.run([f"{ROOT}/scripts/fetch-samples.sh"], check=True)
+    git = ["git", "-C", f"{ROOT}/samples/quarry"]
+    out = lambda *a: subprocess.run([*git, *a], check=True, capture_output=True, text=True).stdout.strip()
+    if release and (out("status", "--porcelain") or out("rev-list", "-1", "HEAD", "--not", "--remotes", "--tags")):
+        sys.exit("samples/quarry has changes that aren't pushed: push them first, or package with --dev")
+
+
 def stage_samples(dst):
-    # Quarry's own samples (ports of PeroxIDE's), copied to ~/projects on first start. Each gets
-    # a version (a hash of its files): Quarry replaces an unchanged copy when it changes.
-    out = f"{dst}/opt/quarry-samples"
-    shutil.copytree(f"{ROOT}/samples/quarry", out,
-                    ignore=shutil.ignore_patterns("build", "*.user", ".qtcreator", ".DS_Store"))
-    for name in sorted(os.listdir(out)):
+    # Quarry's own samples (every folder of their repository with a CMakeLists.txt), copied to
+    # ~/projects on first start. Each gets a version (a hash of its files): Quarry replaces an
+    # unchanged copy when it changes.
+    src, out = f"{ROOT}/samples/quarry", f"{dst}/opt/quarry-samples"
+    names = sorted(n for n in os.listdir(src) if os.path.exists(f"{src}/{n}/CMakeLists.txt"))
+    if not names:
+        sys.exit("no samples in samples/quarry: run scripts/fetch-samples.sh")
+    for name in names:
         d = f"{out}/{name}"
-        if not os.path.isdir(d):
-            continue
+        shutil.copytree(f"{src}/{name}", d,
+                        ignore=shutil.ignore_patterns("build", "*.user", ".qtcreator", ".DS_Store"))
         h = hashlib.sha1()
         for dirpath, dirnames, filenames in os.walk(d):
             dirnames.sort()
@@ -519,6 +532,7 @@ def main():
     ap.add_argument("--skip-gradle", action="store_true", help="only stage and pack assets")
     args = ap.parse_args()
 
+    fetch_samples(release=not args.dev)
     os.makedirs(ASSETS, exist_ok=True)
     lines, jobs = [], []
     for name, root, fn in COMPONENTS:

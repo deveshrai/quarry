@@ -1,1 +1,0 @@
-Hello from a file inside the app. It was compiled in as a resource (data/hello.txt), and read with the path ":/data/hello.txt".

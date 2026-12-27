@@ -1,6 +1,7 @@
 # Licensing review
 
-Written for release 0.2 (December 2026). It covers this repository and the APK built from it, says
+Written for release 0.2 (December 2026). It covers this repository, the
+[samples](https://github.com/deveshrai/quarry-samples) and the APK built from them, says
 which license applies to what, and explains why. It is a careful reading of the files, not legal
 advice: get a lawyer's view before selling Quarry or signing anything that depends on this.
 
@@ -33,7 +34,7 @@ advice: get a lawyer's view before selling Quarry or signing anything that depen
 ## Which license covers what
 
 `REUSE.toml` is the authority, in the [REUSE](https://reuse.software) format. `reuse lint` checks that
-no file is left out.
+no file is left out. The samples' repository has one of its own.
 
 | Part | License |
 |---|---|
@@ -171,7 +172,8 @@ starts can have any license.
 2. `reuse lint` passes.
 3. `scripts/collect-sources.py --download <folder>` fetches the tools' sources and checks them.
 4. These go on the release beside the APK: that folder as an archive, Qt's source, and Qt Creator's
-   source. The changes are in this repository, at the release's tag.
+   source. The changes are in this repository, at the release's tag, and the samples in theirs, at the
+   commit THIRD-PARTY.md names.
 
 Keep the sources up as long as the APK is, and for three years after the last download of it to be
 safe with the GPL version 2 programs.

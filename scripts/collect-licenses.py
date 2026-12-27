@@ -28,6 +28,7 @@ SDK = os.environ.get("ANDROID_SDK_ROOT", f"{HOME}/Library/Android/sdk")
 NDK = f"{SDK}/ndk/27.3.13750724"
 TERMUX = f"{ROOT}/build/termux-packages"
 REPO = "https://github.com/deveshrai/qt-android-fullport"
+SAMPLES = "https://github.com/deveshrai/quarry-samples"
 
 GPL3X = "GPL-3.0-only WITH Qt-GPL-exception-1.0"
 QT_LIB = "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only"
@@ -141,9 +142,9 @@ def read(p):
 
 
 def spdx_texts():
-    """SPDX id -> file, from this repository and Qt's sources."""
+    """SPDX id -> file, from this repository, the samples and Qt's sources."""
     found = {}
-    for d in [f"{ROOT}/LICENSES", f"{QT}/LICENSES", *sorted(glob.glob(f"{QT}/*/LICENSES"))]:
+    for d in [f"{ROOT}/LICENSES", f"{ROOT}/samples/quarry/LICENSES", f"{QT}/LICENSES", *sorted(glob.glob(f"{QT}/*/LICENSES"))]:
         for f in glob.glob(f"{d}/*.txt"):
             found.setdefault(os.path.basename(f)[:-4], f)
     return found
@@ -175,8 +176,12 @@ def quarry(c, spdx):
     own = "Copyright (C) 2026 Quarry contributors"
     c.add("Quarry", "Quarry", GPL3X, texts_for(c, GPL3X, spdx), ver, own, REPO, REPO,
           "The IDE: Qt Creator with Quarry's changes and additions.")
-    c.add("Quarry", "Quarry's samples", "MIT OR Apache-2.0", texts_for(c, "MIT OR Apache-2.0", spdx), ver,
-          own, f"{REPO}/tree/main/samples/quarry", note="The projects copied to ~/projects. Use their code in "
+    samples = subprocess.run(["git", "-C", f"{ROOT}/samples/quarry", "rev-parse", "HEAD"], capture_output=True,
+                             text=True).stdout.strip()
+    if not samples or not os.path.exists(f"{ROOT}/samples/quarry/.git"):
+        sys.exit("no samples in samples/quarry: run scripts/fetch-samples.sh")
+    c.add("Quarry", "Quarry's samples", "MIT OR Apache-2.0", texts_for(c, "MIT OR Apache-2.0", spdx), samples[:7],
+          own, f"{SAMPLES}/tree/{samples}", note="The projects copied to ~/projects. Use their code in "
           "your own apps, open or closed source.")
     c.add("Quarry", "llama.cpp and ggml (in the Assistant and Pop Stencil samples)", "MIT",
           [c.text(read(f"{ROOT}/samples/quarry/Assistant/3rdparty/llama.cpp/LICENSE"), "llama.cpp")], "1.2.0",

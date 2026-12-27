@@ -8,14 +8,15 @@ what **Help › About Quarry › Copy to Clipboard** gives.
 
 - Changes to Qt and Qt Creator are patches in `patches/`. Edit the sources that
   `scripts/fetch-sources.sh` unpacks, then update the patch.
+- The samples have [their own repository](https://github.com/deveshrai/quarry-samples), and so do other
+  parts: see [docs/PARTS.md](docs/PARTS.md).
 - Try it on a device or an emulator. `scripts/uitest.py` opens every menu item in a test build.
 - Keep interface text short and plain.
 
 ## License
 
 You keep your copyright. Your change is offered under the license of the part it's in:
-GPL-3.0 for the IDE and scripts, MIT OR Apache-2.0 for the samples, and the original's license for
-patches. `REUSE.toml` has the details, and [docs/LICENSING.md](docs/LICENSING.md) the reasons.
+GPL-3.0 for the IDE and scripts, and the original's license for patches. `REUSE.toml` has the details, and [docs/LICENSING.md](docs/LICENSING.md) the reasons.
 
 Sign your commits off with `git commit -s`. The `Signed-off-by` line it adds means you agree to the
 [Developer Certificate of Origin](https://developercertificate.org): you wrote the change, or may

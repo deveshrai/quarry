@@ -1,5 +1,8 @@
 # Quarry usability checklist
 
+`samples/quarry` is the [samples' own repository](https://github.com/deveshrai/quarry-samples), where
+`docs/WIDGETS-TWINS.md` is too.
+
 "Fully usable" means a developer can do all of this in Qt Creator on the tablet, from the UI,
 with no scripts. Each item is checked on the emulator first, then on real hardware.
 

@@ -45,6 +45,16 @@ For `git@…` links, make a key in Quarry's terminal with `ssh-keygen -t ed25519
 to `~/.ssh`, and add the `.pub` file's text to your account on the Git server. Without a key such
 links are opened over https.
 
+## The parts
+
+| | |
+|---|---|
+| **Quarry**, the IDE | This repository |
+| [**Samples**](https://github.com/deveshrai/quarry-samples) | 21 complete apps to start from, in Qt Quick and Qt Widgets. The newest are in every Quarry |
+| [**Facet**](https://github.com/deveshrai/facet) | Planned: an app for editing QML with a live preview, on Android and on computers |
+
+[docs/PARTS.md](docs/PARTS.md) says how they fit together and what could come next.
+
 ## Status
 
 Version 0.2 is the first full release. Builds in between are numbered `0.2.a0`, `0.2.a1` and so on,
@@ -97,7 +107,7 @@ copies it there first.
     scripts/build-toolchain-set.py        # pinned, relocated toolchain
     scripts/stage-device-payload.sh       # NDK/SDK subset
     scripts/collect-sources.py            # where each tool's source is, for its license
-    scripts/package-ide-apk.py            # the APK, into dist/
+    scripts/package-ide-apk.py            # gets the newest samples, and makes the APK in dist/
 
 Changes to Qt and Qt Creator are kept as patches in `patches/`. `scripts/qtide-dev-cycle.sh`
 packages, installs and launches on a connected device. `scripts/emulator.sh` starts the
@@ -118,7 +128,7 @@ arm64 tablet emulator that's used for testing. The design is described in
 | | |
 |---|---|
 | Quarry, the IDE | [GPL-3.0](LICENSE), like the Qt Creator it's made from |
-| The [samples](samples/quarry) | MIT or Apache-2.0: use their code in anything |
+| The [samples](https://github.com/deveshrai/quarry-samples) | MIT or Apache-2.0: use their code in anything |
 | Changes to Qt (`patches/qtbase`) | LGPL-3.0 or GPL, like the files they change |
 | Apps you make with Quarry | Yours, under any license. They contain Qt's libraries, so follow the [LGPL](https://doc.qt.io/qt-6/lgpl.html) when you pass them on |
 

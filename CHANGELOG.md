@@ -1,5 +1,10 @@
 # Quarry's changes
 
+## Next
+
+- The samples have [a repository of their own](https://github.com/deveshrai/quarry-samples), and
+  every Quarry is made with the newest. *Help › Licenses…* says which commit.
+
 ## 0.2.a7
 
 **Editor**
@@ -109,7 +114,7 @@
   `.ui`. The five twins from 0.2.a3 were changed to that as well, and so were *Manual Samples*,
   *Notes Vault*, *Stock Viewer* and *Time and Invoices*, whose windows were built in code.
 - Every sample has its own icon and name on the device.
-- [How the two versions compare](docs/WIDGETS-TWINS.md), app by app.
+- [How the two versions compare](https://github.com/deveshrai/quarry-samples/blob/main/docs/WIDGETS-TWINS.md), app by app.
 
 **A fresh copy of any sample**
 - *File › Fresh Copy of a Sample…* copies a sample into a new folder and opens it. Use it to get the
@@ -152,7 +157,7 @@
 **Five samples in Qt Widgets**
 - *Barista*, *Team Kanban*, *Weather*, *Nutrition* and *IoT Dashboard* each have a twin made with Qt
   Widgets, with the same features and design: *BaristaWidgets* and so on, in your projects folder.
-- [How they compare](docs/WIDGETS-TWINS.md): what Qt provides, what had to be added, and how each was
+- [How they compare](https://github.com/deveshrai/quarry-samples/blob/main/docs/WIDGETS-TWINS.md): what Qt provides, what had to be added, and how each was
   made.
 
 **Fixed**
