@@ -2,6 +2,15 @@
 
 ## Next
 
+## 0.2.a8
+
+- **Quarry connects by itself again.** After an update from an early version, or a restart of the
+  device, *Run* could stop with "The deployment device is disconnected", although one tap on *Connect This
+  Device* was all it took. Now Quarry finds the device when it starts.
+- **Run waits for the connection.** If it isn't there when you press *Run*, Quarry connects first and
+  then goes on. *Devices…* opens only if that doesn't work.
+- The bars at the top and the bottom of the screen have the color of Quarry's theme. On some devices the upper one was bright blue.
+- Projects that [Facet](https://github.com/deveshrai/facet) exports open, build and run here.
 - The samples have [a repository of their own](https://github.com/deveshrai/quarry-samples), and
   every Quarry is made with the newest. *Help › Licenses…* says which commit.
 - *Devices…* speaks of Googlebooks instead of Chromebooks.

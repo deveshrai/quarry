@@ -4738,7 +4738,7 @@ index acede56b..61500d3f 100644
  
      QStringList allPackages(commonEssentials());
 diff --git a/src/plugins/android/androiddeployqtstep.cpp b/src/plugins/android/androiddeployqtstep.cpp
-index 50d69273..3cad58f3 100644
+index 50d69273..4d639a1c 100644
 --- a/src/plugins/android/androiddeployqtstep.cpp
 +++ b/src/plugins/android/androiddeployqtstep.cpp
 @@ -10,6 +10,7 @@
@@ -4757,7 +4757,15 @@ index 50d69273..3cad58f3 100644
  #include <QPushButton>
  #include <QRegularExpression>
  
-@@ -180,6 +182,9 @@ bool AndroidDeployQtStep::init()
+@@ -177,9 +179,17 @@ bool AndroidDeployQtStep::init()
+     if (selectedAbis.isEmpty())
+         selectedAbis.append(bs->extraData(buildKey, Constants::AndroidAbi).toString());
+ 
++#ifdef Q_OS_ANDROID // qt-android-fullport: after a restart it may not be connected yet
++    connectQuarryDevice([this] {
++        emit addOutput(Tr::tr("Connecting to the device…"), OutputFormat::NormalMessage);
++    });
++#endif
      const auto dev = std::dynamic_pointer_cast<const AndroidDevice>(RunDeviceKitAspect::device(kit()));
      if (!dev) {
          reportWarningOrError(Tr::tr("No valid deployment device is set."), Task::Error);
@@ -4767,7 +4775,7 @@ index 50d69273..3cad58f3 100644
          return false;
      }
  
-@@ -192,6 +197,15 @@ bool AndroidDeployQtStep::init()
+@@ -192,6 +202,15 @@ bool AndroidDeployQtStep::init()
          return false;
      }
  
@@ -4783,7 +4791,7 @@ index 50d69273..3cad58f3 100644
      if (!dev->canSupportAbis(selectedAbis)) {
          const QString error = Tr::tr("The deployment device \"%1\" does not support the "
                                       "architectures used by the kit.\n"
-@@ -204,6 +218,9 @@ bool AndroidDeployQtStep::init()
+@@ -204,6 +223,9 @@ bool AndroidDeployQtStep::init()
      if (!dev->canHandleDeployments()) {
          reportWarningOrError(Tr::tr("The deployment device \"%1\" is disconnected.")
                               .arg(dev->displayName()), Task::Error);
@@ -4793,7 +4801,7 @@ index 50d69273..3cad58f3 100644
          return false;
      }
  
-@@ -268,7 +285,8 @@ bool AndroidDeployQtStep::init()
+@@ -268,7 +290,8 @@ bool AndroidDeployQtStep::init()
  
          const auto androidBuildApkStep =
              buildConfiguration()->buildSteps()->firstOfType<AndroidBuildApkStep>();
@@ -7867,10 +7875,10 @@ index 00000000..f8072e54
 +} // namespace Android::Internal
 diff --git a/src/plugins/android/quarrytools.cpp b/src/plugins/android/quarrytools.cpp
 new file mode 100644
-index 00000000..af1eed4e
+index 00000000..110133fb
 --- /dev/null
 +++ b/src/plugins/android/quarrytools.cpp
-@@ -0,0 +1,2319 @@
+@@ -0,0 +1,2397 @@
 +// Copyright (C) 2026 Quarry contributors
 +// SPDX-License-Identifier: GPL-3.0-only WITH Qt-GPL-exception-1.0
 +#include "quarrytools.h"
@@ -7949,6 +7957,8 @@ index 00000000..af1eed4e
 +#include <QScrollArea>
 +#include <QSettings>
 +#include <QElapsedTimer>
++#include <QEventLoop>
++#include <QPalette>
 +#include <QThreadPool>
 +#include <QTimer>
 +#include <QToolButton>
@@ -8144,6 +8154,21 @@ index 00000000..af1eed4e
 +    }
 +}
 +
++// Whether this device was connected before. The list of keys is younger than some pairings.
++static bool selfConnectedBefore()
++{
++    return !pairedKeys().isEmpty()
++           || isLoopbackSerial(Core::ICore::settings()->value("Android/QtIdeLastConnect").toString());
++}
++
++// Puts this device on the list, once it's known to be connected.
++static void rememberSelf()
++{
++    for (const Service &s : discovered())
++        if (s.self && !s.pairing)
++            rememberPaired(s.deviceKey());
++}
++
 +// The active project's kit, or any Android kit while no project is open.
 +static Kit *androidKit()
 +{
@@ -8269,16 +8294,60 @@ index 00000000..af1eed4e
 +        });
 +    }
 +
++    // Run was pressed: the connection is wanted now, not at the next tick.
++    bool waitForRunDevice(const std::function<void()> &waiting)
++    {
++        if (runDeviceReady()) { // is it still? Only adb knows
++            QEventLoop asked;
++            adbAsync(this, {"devices"}, [&asked](bool ok, const QString &out) {
++                if (ok)
++                    markMissing(parseAdbDevices(out));
++                asked.quit();
++            }, 5);
++            asked.exec(QEventLoop::ExcludeUserInputEvents);
++            if (runDeviceReady())
++                return true;
++        }
++        const QStringList keys = pairedKeys();
++        const bool known = Utils::anyOf(discovered(), [&](const Service &s) {
++            return !s.pairing && keys.contains(s.deviceKey());
++        });
++        if (!known && !(selfConnectedBefore() && wirelessDebuggingOn()))
++            return false;
++        waiting();
++        m_retries.clear();
++        m_scans = 0;
++        discoveryRefresh();
++        QElapsedTimer clock, ticked;
++        clock.start();
++        QEventLoop loop;
++        QTimer look;
++        look.setInterval(200);
++        connect(&look, &QTimer::timeout, &loop, [&] {
++            // Looked everywhere, and nothing answered
++            const bool hopeless = m_scans > 0 && !m_finding && !m_busy && clock.elapsed() > 8000;
++            if (runDeviceReady() || hopeless || clock.elapsed() > 20000) {
++                loop.quit();
++            } else if (!ticked.isValid() || ticked.elapsed() > 1000) {
++                ticked.start();
++                tick();
++            }
++        });
++        look.start();
++        loop.exec(QEventLoop::ExcludeUserInputEvents);
++        return runDeviceReady();
++    }
++
 +    void tick()
 +    {
 +        const QStringList keys = pairedKeys();
-+        if (keys.isEmpty() || m_busy
++        if (!selfConnectedBefore() || m_busy
 +            || QGuiApplication::applicationState() != Qt::ApplicationActive) // spare the battery
 +            return;
 +        QList<Service> wanted;
 +        bool selfSeen = false;
 +        for (const Service &s : discovered()) {
-+            if (s.pairing || !keys.contains(s.deviceKey()))
++            if (s.pairing || !(keys.contains(s.deviceKey()) || (keys.isEmpty() && s.self)))
 +                continue;
 +            wanted << s;
 +            selfSeen = selfSeen || s.self;
@@ -8298,6 +8367,8 @@ index 00000000..af1eed4e
 +                    return d.serial == addr && d.state == "device";
 +                });
 +                if (there) {
++                    if (s.self)
++                        rememberPaired(s.deviceKey());
 +                    m_retries.forget(addr); // it may go and come back
 +                    if (!runDeviceReady())
 +                        pickForRun(addr);
@@ -8330,6 +8401,7 @@ index 00000000..af1eed4e
 +            for (const AdbDevice &d : devs) {
 +                if (isLoopbackSerial(d.serial) && d.state == "device") { // it's here
 +                    m_finding = false;
++                    rememberSelf();
 +                    if (!runDeviceReady())
 +                        pickForRun(d.serial);
 +                    return;
@@ -10073,8 +10145,15 @@ index 00000000..af1eed4e
 +static void matchSystemBars()
 +{
 +    const bool light = creatorTheme()->colorScheme() == Qt::ColorScheme::Light;
-+    QNativeInterface::QAndroidApplication::runOnAndroidMainThread([light] {
++    // And their color: Android's own was a bright blue above the dark menu bar.
++    const jint color = jint(QGuiApplication::palette().color(QPalette::Window).rgba());
++    QNativeInterface::QAndroidApplication::runOnAndroidMainThread([light, color] {
 +        const QJniObject activity = QNativeInterface::QAndroidApplication::context();
++        const QJniObject window = activity.callObjectMethod("getWindow", "()Landroid/view/Window;");
++        if (window.isValid()) {
++            window.callMethod<void>("setStatusBarColor", "(I)V", color);
++            window.callMethod<void>("setNavigationBarColor", "(I)V", color);
++        }
 +        for (const char *bar : {"setStatusBarColorHint", "setNavigationBarColorHint"}) {
 +            QJniObject::callStaticMethod<void>("org/qtproject/qt/android/QtWindowInsetsController", bar,
 +                                               "(Landroid/app/Activity;Z)V", activity.object(),
@@ -10128,14 +10207,20 @@ index 00000000..af1eed4e
 +    settle.start();
 +}
 +
++static QPointer<Reconnector> s_reconnector;
++
++bool connectQuarryDevice(const std::function<void()> &waiting)
++{
++    return s_reconnector && s_reconnector->waitForRunDevice(waiting);
++}
++
 +void setupQuarryTools()
 +{
 +    new BackgroundWork(Core::ICore::instance());
 +    setupColorScheme();
-+    static Reconnector *reconnector = nullptr;
-+    if (!reconnector)
-+        reconnector = new Reconnector;
-+    reconnector->setParent(Core::ICore::instance());
++    if (!s_reconnector)
++        s_reconnector = new Reconnector;
++    s_reconnector->setParent(Core::ICore::instance());
 +
 +    Core::ActionContainer *build = Core::ActionManager::actionContainer(
 +        ProjectExplorer::Constants::M_BUILDPROJECT);
@@ -10185,6 +10270,7 @@ index 00000000..af1eed4e
 +namespace Android::Internal {
 +void setupQuarryTools() {}
 +void showQuarryDevices() {}
++bool connectQuarryDevice(const std::function<void()> &) { return false; }
 +void exportQuarryApk() {}
 +void showQuarryAppSettings() {}
 +} // namespace Android::Internal
@@ -10192,13 +10278,15 @@ index 00000000..af1eed4e
 +#endif
 diff --git a/src/plugins/android/quarrytools.h b/src/plugins/android/quarrytools.h
 new file mode 100644
-index 00000000..cc4fa6db
+index 00000000..de08d15c
 --- /dev/null
 +++ b/src/plugins/android/quarrytools.h
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,25 @@
 +// Copyright (C) 2026 Quarry contributors
 +// SPDX-License-Identifier: GPL-3.0-only WITH Qt-GPL-exception-1.0
 +#pragma once
++
++#include <functional>
 +
 +// qt-android-fullport (Quarry): what building on an Android device needs beyond Qt Creator's
 +// desktop workflow. All three live in the Build menu:
@@ -10212,6 +10300,9 @@ index 00000000..cc4fa6db
 +
 +void setupQuarryTools();
 +void showQuarryDevices();
++// Connects this device, or another that was paired before, if the one to run on isn't there yet.
++// Returns once it's ready, or when there is no hope; `waiting` is called before it takes time.
++bool connectQuarryDevice(const std::function<void()> &waiting);
 +void exportQuarryApk();
 +void showQuarryAppSettings();
 +
@@ -10544,7 +10635,7 @@ index db59597e..8acbf734 100644
          // need to connect to cancelObjectbefore connecting to cancelButtonClicked,
 diff --git a/src/plugins/coreplugin/quarryabout.cpp b/src/plugins/coreplugin/quarryabout.cpp
 new file mode 100644
-index 00000000..d78709fc
+index 00000000..32c91555
 --- /dev/null
 +++ b/src/plugins/coreplugin/quarryabout.cpp
 @@ -0,0 +1,280 @@
@@ -14161,7 +14252,7 @@ index 00000000..876ec073
 +
 +} // namespace Git::Internal
 diff --git a/src/plugins/help/helpplugin.cpp b/src/plugins/help/helpplugin.cpp
-index 6f8c3708..306847f1 100644
+index 6f8c3708..3e7572c9 100644
 --- a/src/plugins/help/helpplugin.cpp
 +++ b/src/plugins/help/helpplugin.cpp
 @@ -225,6 +225,7 @@ HelpPluginPrivate::HelpPluginPrivate()
